@@ -5,13 +5,11 @@
 <h1 align="center">PocketMirror</h1>
 
 <p align="center">
-  <strong>Your instant, native macOS camera &amp; mic check—tucked right into your menu bar and MacBook notch. 100% free, zero bloat.</strong>
+  <strong>Your instant, native Mac camera &amp; mic check—tucked right into your menu bar and MacBook notch. 100% free, zero bloat.</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-macOS%2014%2B%20(Apple%20Silicon)-blue" alt="Platform macOS 14+" />
-  <img src="https://img.shields.io/badge/Swift-6-orange" alt="Swift 6" />
-  <img src="https://img.shields.io/badge/UI-AppKit%20%2B%20SwiftUI%20Liquid%20Glass-purple" alt="SwiftUI Liquid Glass" />
+  <img src="https://img.shields.io/badge/macOS-14%2B%20(Apple%20Silicon)-blue" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/size-~1.4%20MB-green" alt="Bundle size ~1.4 MB" />
   <img src="https://img.shields.io/badge/price-100%25%20Free-brightgreen" alt="100% Free" />
 </p>
@@ -20,9 +18,9 @@
 
 ## Why PocketMirror?
 
-Before joining a Zoom, Google Meet, Teams, or FaceTime call—or before hitting record on a Loom or livestream—you often just want a **one-second check** of your framing, lighting, hair, background, and microphone. Launching Photo Booth or a conferencing client just to check your camera is slow, heavy, and clutters your screen.
+Right before you hop on a Zoom, Google Meet, Microsoft Teams, or FaceTime call—or hit record on a presentation—you just want a quick 2-second check: *Is my camera working? Is my mic picking up audio? Is the lighting okay? Is anything distracting behind me?*
 
-**PocketMirror** gives you a zero-clutter, hardware-accelerated camera mirror right from your macOS menu bar, global keyboard shortcut, or MacBook camera notch—and shuts the camera & microphone off the instant you close it.
+Opening Photo Booth or joining a call early just to check your camera feels clunky and slow. **PocketMirror** puts a real-time mirror a single click away in your menu bar or right at your MacBook's notch, and shuts your camera and mic off completely the moment you close it.
 
 ---
 
@@ -32,12 +30,12 @@ Before joining a Zoom, Google Meet, Teams, or FaceTime call—or before hitting 
   <img src="docs/images/mirror-preview.png" width="680" alt="PocketMirror UI Preview" />
 </p>
 <p align="center">
-  <em>Rendered UI preview: Clean rounded-rectangle mirror window positioned below a glowing MacBook notch, with Liquid Glass HUD controls.</em>
+  <em>Clean rounded-corner mirror window with translucent Liquid Glass controls that stay out of your way until you hover.</em>
 </p>
 
-### Notch Hover Glow & Dwell Hint
+### Hover Your Notch to Reveal
 
-Hover over your MacBook notch (or the top-center camera bezel edge on non-notch MacBooks) to light up the edge with a smooth ripple wave. Keep your cursor there for **1.4 seconds**, and a subtle **`Click to open mirror`** hint fades in—while keeping every pixel below the notch 100% click-through.
+Move your cursor over your MacBook's notch (or the top-center camera edge on non-notch MacBooks) and the edge gently lights up with a ripple. Pause there for ~1.4 seconds to see a subtle **`Click to open mirror`** hint—then click to open your mirror right under the webcam.
 
 <p align="center">
   <img src="docs/images/notch-hover.png" width="600" alt="Notch Edge Glow and Dwell Hint Preview" />
@@ -45,7 +43,7 @@ Hover over your MacBook notch (or the top-center camera bezel edge on non-notch 
 
 ### Snap Studio (Polaroid + Marker)
 
-Click **Snap** to capture an instant mirror frame, doodle over it with the built-in marker tool, add a caption, and copy it to your clipboard or save as a PNG.
+Want to save a quick photo, mark up a frame, or send a fun Polaroid snapshot to a friend or teammate? Click **Snap** to capture a shot, doodle on it, add a caption, and copy or save it in seconds.
 
 <p align="center">
   <img src="docs/images/snap-studio.png" width="420" alt="Snap Studio Polaroid Editor Preview" />
@@ -53,108 +51,63 @@ Click **Snap** to capture an instant mirror frame, doodle over it with the built
 
 ---
 
-## Features
+## Features & How They Help You
 
-### Core Mirror Experience
-- **Instant Menu Bar Preview:** Lives quietly in the macOS menu bar (`LSUIElement = true`, no Dock clutter). Click the icon or press **`⌘⇧M`** (customizable) to open or dismiss.
-- **Native Liquid Glass HUD:** Uses macOS 26+ Liquid Glass (`GlassEffectContainer` and `.glassEffect`) on controls with an automatic `.ultraThinMaterial` fallback on macOS 14–15.
-- **Auto-Hiding Controls:** Controls fade in smoothly when your cursor enters the mirror window and vanish when it leaves, leaving a pure rounded-rectangle camera frame.
-- **Multi-Camera Switching:** Automatically detects and hot-plugs built-in FaceTime HD cameras, **Continuity Camera (iPhone)**, and external USB webcams.
-- **Privacy First:** The `AVCaptureSession` (and green hardware camera LED) turns off immediately when the mirror closes.
+### 1. One-Click Menu Bar & Shortcut Access
+- **What it does:** Lives quietly in the top-right macOS menu bar (never cluttering your Dock) and opens with a single click or **`⌘⇧M`**.
+- **Why it helps:** No searching for apps or waiting for heavy video tools to load—check yourself in under a second right before a meeting starts, then click anywhere outside (or press `Esc`) to close it instantly.
 
-### Window, Positioning & Triggers
-- **Notch & Camera-Edge Trigger:**
-  - **Notch MacBooks:** Detects the hardware notch via `NSScreen.safeAreaInsets` and `auxiliaryTopLeftArea`/`auxiliaryTopRightArea`. Hovering lights up the U-shaped notch edge with a ripple animation, reveals a dwell hint after 1.4s, and clicking toggles the mirror.
-  - **Non-Notch MacBooks:** Activates a `6pt`-tall top-center hot edge directly under the bezel webcam with a matching glowing bar + ripple effect.
-  - **Toggleable Visuals:** Turn the ripple & glow effect on or off independently in **Preferences → Triggers & Icons**.
-- **Flexible Window Placement:** Open the mirror under the **Menu Bar Icon**, **Below Notch** (with `Left` / `Center` / `Right` alignment, horizontal offset `-260pt…+260pt`, and vertical gap `0…48pt`), **Top Right**, **Bottom Right**, **Bottom Left**, or **Remember Last Position**.
-- **Smart Window & Always on Top:** Right-click the menu bar icon to pop out into a draggable, resizable **Smart Window** and toggle **Keep Window Always on Top** across all Spaces.
-- **Clean Framing Settings:** Adjust horizontal mirroring, vertical flip, `1.0x–2.5x` zoom, aspect ratio (`4:3`, `16:9`, `1:1`, `3:4`), and corner radius inside **Preferences**.
+### 2. Notch & Camera-Edge Trigger
+- **What it does:** Turns the MacBook camera notch—or the top-center bezel edge right above the menu bar on non-notch MacBooks—into a hidden trigger. Hovering lights up the edge with a ripple, and clicking opens the mirror right beneath your webcam.
+- **Why it helps:** Looking right below your physical webcam naturally keeps your eyes aligned with the lens—and because the area below the notch stays 100% click-through, it never gets in the way of your apps or menu bar. You can also toggle the ripple/glow effect on or off in Preferences.
 
-### Pre-Call Utilities & Fun Extras
-- **Mic Check:** Toggle the live microphone input meter directly from the mirror window to verify your mic is active and not muted or clipping—with zero audio loopback/echo—and switch audio inputs on the fly.
-- **Reactions Playground:** Burst floating on-screen reactions (`❤️`, `👍`, `🎉`, `🔥`, `✨`, `🎈`) and trigger native macOS `AVCaptureDevice` video reactions when supported by your camera.
-- **Snap Studio:** Instant shutter-less frame capture with Polaroid frame toggle, 6 marker colors, adjustable brush size, undo/clear, caption field, **Copy Image**, and **Save PNG…**.
-- **Custom Menu Bar Icons & Launch at Login:** Pick from 7 menu bar symbols, toggle the active green indicator dot, record a custom global hotkey, and enable Launch at Login via `SMAppService`.
+### 3. Live Mic Check (Without Echo)
+- **What it does:** Toggle **Mic** right inside the mirror window to see a live audio level meter and switch between your built-in mic, AirPods, or USB headset.
+- **Why it helps:** Catch a muted mic, wrong Bluetooth input, or overly loud gain *before* joining a call and asking *"Can you hear me?"*—without hearing your own voice echoed back.
 
----
+### 4. Multi-Camera Switching
+- **What it does:** Automatically detects your MacBook's built-in FaceTime HD camera, **iPhone Continuity Camera**, and external USB webcams, letting you switch right from the top-left dropdown.
+- **Why it helps:** Verify that your external webcam or Continuity Camera is connected, properly angled, and active before your meeting app grabs it.
 
-## How It Works
+### 5. Distraction-Free Auto-Hiding Controls
+- **What it does:** Clean rounded-corner mirror window whose Liquid Glass controls fade in when you move your cursor over the window and fade away when you move off.
+- **Why it helps:** Gives you an unobstructed self-view with zero visual noise—ideal both for quick appearance checks and for keeping a clean floating camera box on screen while recording tutorials or presenting.
 
-PocketMirror is written in pure **Swift 6**, **AppKit**, **SwiftUI**, and **AVFoundation** with **zero third-party dependencies**, keeping the entire `.app` bundle around **~1.4 MB**.
+### 6. Flexible Window Placement & Always-on-Top Mode
+- **What it does:** Choose where the mirror opens—**Menu Bar Icon**, **Below Notch** (with `Left` / `Center` / `Right` alignment, horizontal offset, and vertical gap), screen corners, or **Remember Last Position**—and right-click the menu bar icon to pop it out as a **Smart Window** or **Keep Window Always on Top**.
+- **Why it helps:** Place your mirror right where your eyes naturally rest (such as directly below the webcam) or keep yourself in view above slides and code while streaming or screen-recording.
 
-```mermaid
-flowchart TD
-    Trigger["Menu Bar Click / ⌘⇧M HotKey / Notch Edge"] --> Coord["AppCoordinator (AppKit)"]
-    Coord --> Panel["MirrorFloatingPanel (Borderless NSPanel)"]
-    Panel --> Hover["HoverTrackingHostingView (NSTrackingArea + NSMenu Observers)"]
-    Hover --> UI["MirrorContentView (SwiftUI Liquid Glass HUD)"]
-    UI --> CamView["CameraPreviewView (AVCaptureVideoPreviewLayer)"]
-    CamMgr["CameraManager (AVCaptureSession + VideoDataOutput)"] --> CamView
-    CamMgr --> Snap["SnapEditorView (CIImage Snapshot + Canvas Markup)"]
-    AudioMgr["AudioMeterManager (RMS/Peak dBFS)"] --> UI
-    NotchMgr["NotchTriggerManager"] --> Hit["hitPanel (Notch-only Hit Zone)"]
-    NotchMgr --> Vis["visualPanel (ignoresMouseEvents = true)"]
-```
+### 7. Snap Studio (Quick Polaroids & Doodles)
+- **What it does:** Captures an instant, silent still from your camera and opens a Polaroid-style editor with 6 marker colors, adjustable brush size, undo/clear, a caption line, **Copy Image**, and **Save PNG…**.
+- **Why it helps:** Great for grabbing a quick check of your setup, sharing a reaction pic in Slack/Discord/iMessage, or sketching notes right onto a snapshot.
 
-### Key Engineering Details
-1. **Zero-Interference Notch Architecture (`NotchTriggerManager`):**
-   - Uses **two separate panels** so clicks below the notch are never intercepted:
-     - `hitPanel`: strictly bounded to the physical notch cutout (`notchRect`) or a `6pt` top-bezel strip on non-notch Macs.
-     - `visualPanel`: `ignoresMouseEvents = true` everywhere, rendering the notch edge contour (`NotchEdgeContour`), ripple animation, and 1.4s dwell hint below the notch without blocking any underlying mirror buttons or app menus.
-2. **Smooth Button Clicks + Window Dragging (`WindowController` & `CameraPreviewView`):**
-   - `isMovableByWindowBackground` is disabled on the borderless `NSPanel` so AppKit never steals `mouseDown` events from HUD buttons or `Menu` controls.
-   - Instead, `PreviewHostingNSView` handles `window?.performDrag(with: event)` directly on the video surface, while `HoverTrackingHostingView` implements `acceptsFirstMouse` and tracks window-level `NSTrackingArea` + `NSMenu` tracking notifications so controls stay visible when opening dropdowns.
-3. **Zero-Dependency Global Hotkey (`HotKeyManager`):**
-   - Uses Carbon `RegisterEventHotKey`, so global shortcuts work across every macOS app without requiring Accessibility permissions.
-4. **Hardware-Accelerated Mirror & Snapshot Pipeline (`CameraManager`):**
-   - Live preview runs directly on `AVCaptureVideoPreviewLayer` with `CATransform3DMakeScale` for consistent mirroring, flipping, and zooming across built-in, Continuity, and USB cameras.
-   - `AVCaptureVideoDataOutput` keeps the latest `CVPixelBuffer` ready under an `NSLock` for instant silent snapshots transformed via `CIImage`.
+### 8. Reactions Playground
+- **What it does:** Lets you test floating reactions (`❤️`, `👍`, `🎉`, `🔥`, `✨`, `🎈`) and trigger built-in macOS video reactions right inside your mirror window.
+- **Why it helps:** Preview how macOS video effects and framing look before you use them on a live call.
+
+### 9. Tailored to Your Setup
+- **What it does:** Customize your aspect ratio (`4:3`, `16:9`, `1:1`, `3:4`), corner roundness, mirror/vertical flip defaults, `1.0x–2.5x` zoom, custom menu bar icon (7 styles + active green dot), custom global hotkey, and **Launch at Login** in Preferences.
+- **Why it helps:** Set it up once to match your desk, camera angle, and menu bar style—and forget about it until you need it.
 
 ---
 
-## Project Structure
+## Quick Controls
 
-```text
-PocketMirror/
-├── Package.swift                                  # Swift Package Manager manifest (macOS 14+)
-├── build_mac_app.sh                               # Release compiler, icon generator, Info.plist & codesign script
-├── SHARING.md                                     # Guide for zipping & testing on another MacBook
-├── Scripts/
-│   └── make_icon.swift                            # Programmatic CoreGraphics .icns generator
-├── docs/
-│   └── images/                                    # Rendered UI previews & icon for documentation
-└── Sources/
-    └── PocketMirror/
-        ├── App/
-        │   ├── PocketMirrorApp.swift              # @main entry point & accessory activation policy
-        │   └── WindowController.swift             # AppCoordinator, status bar menu, panels & hover tracking
-        ├── Models/
-        │   └── AppSettings.swift                  # @Observable UserDefaults-backed preferences & SMAppService
-        ├── Services/
-        │   ├── CameraManager.swift                # Multi-camera AVCaptureSession, reactions & snapshot capture
-        │   ├── AudioMeterManager.swift            # Zero-loopback RMS/peak microphone level meter
-        │   ├── NotchTriggerManager.swift          # Dual-panel notch/camera-edge hover ripple & click trigger
-        │   └── HotKeyManager.swift                # Carbon global shortcut registration
-        └── Views/
-            ├── CameraPreviewView.swift            # AVCaptureVideoPreviewLayer wrapper + video-surface drag
-            ├── MirrorContentView.swift            # Liquid Glass HUD, camera/mic menus & reactions bar
-            ├── ReactionOverlayView.swift          # Floating emoji particle burst overlay
-            ├── SnapEditorView.swift               # Polaroid snap studio with marker doodle & PNG export
-            └── SettingsView.swift                 # General, Window & Triggers/Icons preferences tabs
-```
+| Action | How |
+| --- | --- |
+| Open / Close Mirror | Click menu bar icon, press **`⌘⇧M`**, or click the notch / top-center camera edge |
+| Dismiss Popover | Click anywhere outside the mirror or press **`Esc`** |
+| Move Mirror Window | Drag anywhere on the camera video |
+| Switch Camera / Mic | Use the top-left camera pill or bottom-left mic dropdown |
+| Smart Window / Always on Top | Right-click the menu bar icon |
+| Customize Preferences | Click the **`⚙️`** button or right-click the menu bar icon → **Preferences…** |
 
 ---
 
-## Requirements
+## Getting Started
 
-- **Hardware:** Apple Silicon Mac (`arm64`, M1 or newer)
-- **OS:** macOS 14.0 (Sonoma) or newer *(macOS 26+ enables native Liquid Glass controls)*
-- **Toolchain (to build from source):** Xcode 16+ / Swift 6+
-
----
-
-## Building & Running
+### Build & Run on Your Mac
+Requires an Apple Silicon Mac (M1 or newer) running **macOS 14.0+** with Xcode installed:
 
 ```bash
 git clone git@github.com:arkaprovaz/PocketMirror.git
@@ -164,16 +117,11 @@ chmod +x build_mac_app.sh
 open PocketMirror.app
 ```
 
-You can also open `Package.swift` directly in Xcode.
-
----
-
-## Sharing with Friends
-
-Since `PocketMirror.app` is ad-hoc signed rather than notarized with an Apple Developer ID, see **[SHARING.md](SHARING.md)** for instructions on packaging `PocketMirror.zip` with `ditto` and opening it on another MacBook.
+### Sending to a Friend's MacBook
+See **[SHARING.md](SHARING.md)** for step-by-step instructions on zipping `PocketMirror.app` and opening it smoothly on another MacBook.
 
 ---
 
 ## Privacy
 
-PocketMirror has **no analytics, no telemetry, and no network access**. All camera frames and microphone level calculations stay strictly in memory on your Mac and stop immediately when the preview closes.
+PocketMirror works **100% offline** on your Mac—no accounts, no analytics, no telemetry, and no network connections. Your camera and microphone only activate while the mirror or Mic Check is open, and turn off immediately as soon as you close the window.
