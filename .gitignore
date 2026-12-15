@@ -1,0 +1,28 @@
+# macOS System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode & Swift Build Output
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.app/
+PocketMirror.app/
+
+# Release Packages & Disk Images
+*.dmg
+*.zip
+*.tar.gz
+
+# User-specific Xcode Settings
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcuserdatad/
+
+# Temporary / Cache Files
+*.swp
+*~
+.cache/
