@@ -617,7 +617,7 @@ struct ReelFrameView: View {
                 Text("Lightweight & Customizable")
                     .font(.system(size: 54, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
-                Text("Built natively in Swift — ~1.4 MB, zero telemetry.")
+                Text("Built natively in Swift — pocket-sized, zero telemetry.")
                     .font(.system(size: 32, weight: .medium, design: .rounded))
                     .foregroundStyle(.white.opacity(0.75))
             }
