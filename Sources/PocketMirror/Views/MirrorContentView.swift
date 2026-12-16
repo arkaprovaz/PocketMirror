@@ -320,6 +320,7 @@ struct MirrorContentView: View {
 
     @ViewBuilder
     private func liquidGlassGroup<Content: View>(spacing: CGFloat, @ViewBuilder content: () -> Content) -> some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             GlassEffectContainer(spacing: spacing) {
                 HStack(spacing: spacing) {
@@ -331,6 +332,11 @@ struct MirrorContentView: View {
                 content()
             }
         }
+        #else
+        HStack(spacing: spacing) {
+            content()
+        }
+        #endif
     }
 
     private func takeSnap() {
@@ -391,6 +397,7 @@ struct MirrorContentView: View {
 private extension View {
     @ViewBuilder
     func liquidGlassCapsule(interactive: Bool, active: Bool) -> some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let glass: Glass = active
                 ? .regular.tint(.accentColor).interactive(interactive)
@@ -402,10 +409,17 @@ private extension View {
                 in: Capsule()
             )
         }
+        #else
+        self.background(
+            active ? AnyShapeStyle(Color.accentColor.opacity(0.65)) : AnyShapeStyle(.ultraThinMaterial),
+            in: Capsule()
+        )
+        #endif
     }
 
     @ViewBuilder
     func liquidGlassCircle(interactive: Bool, active: Bool) -> some View {
+        #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
             let glass: Glass = active
                 ? .regular.tint(.accentColor).interactive(interactive)
@@ -417,6 +431,12 @@ private extension View {
                 in: Circle()
             )
         }
+        #else
+        self.background(
+            active ? AnyShapeStyle(Color.accentColor.opacity(0.65)) : AnyShapeStyle(.ultraThinMaterial),
+            in: Circle()
+        )
+        #endif
     }
 }
 

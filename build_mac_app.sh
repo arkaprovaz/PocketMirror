@@ -10,7 +10,7 @@ TARGET_OS="arm64-apple-macosx14.0"
 
 echo "Building ${APP_BUNDLE}..."
 
-rm -rf "${APP_BUNDLE}"
+rm -rf "${APP_BUNDLE}" "${APP_NAME}.dmg" /tmp/pocketmirror_dmg_staging
 mkdir -p "${APP_BUNDLE}/Contents/MacOS" "${APP_BUNDLE}/Contents/Resources"
 
 # 1. Generate app icon (.icns)
@@ -94,4 +94,51 @@ rm -f /tmp/pocketmirror.entitlements
 touch "${APP_BUNDLE}"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -R "${APP_BUNDLE}" 2>/dev/null || true
 
-echo "Built ${APP_BUNDLE} successfully!"
+# 5. Create drag-and-drop DMG installer with security instructions
+DMG_STAGING="/tmp/pocketmirror_dmg_staging"
+rm -rf "${DMG_STAGING}"
+mkdir -p "${DMG_STAGING}"
+cp -R "${APP_BUNDLE}" "${DMG_STAGING}/"
+ln -s /Applications "${DMG_STAGING}/Applications"
+
+cat << 'EOF' > "${DMG_STAGING}/How to Open (Security Guide).txt"
+============================================================
+  PocketMirror — Quick Install & First Launch Guide
+============================================================
+
+1. INSTALL
+   Drag "PocketMirror.app" onto the "Applications" folder shortcut
+   in this window.
+
+2. ALLOW IN macOS SECURITY (First Launch Only)
+   Because PocketMirror is 100% free and ad-hoc signed (not notarized
+   with a paid Apple Developer account), macOS Gatekeeper may block
+   the first launch. Choose either method below:
+
+   Option A — System Settings (No Terminal)
+   ----------------------------------------
+   1. Open /Applications/PocketMirror.app once and dismiss the warning.
+   2. Open System Settings -> Privacy & Security.
+   3. Scroll down to the "Security" section and click "Open Anyway"
+      next to PocketMirror.
+   4. Authenticate with Touch ID or your password and click "Open".
+
+   Option B — Terminal (1-Line Command)
+   ------------------------------------
+   After dragging PocketMirror.app into Applications, run:
+
+       xattr -cr /Applications/PocketMirror.app
+
+   Then double-click PocketMirror.app in Applications to launch.
+
+3. USING POCKETMIRROR
+   - Look for the Hand Mirror icon in the top-right macOS menu bar
+     (or press Cmd + Shift + M, or hover/click your MacBook notch).
+   - Allow Camera permission when prompted (and Microphone if you
+     turn on Mic Check).
+EOF
+
+hdiutil create -volname "${APP_NAME}" -srcfolder "${DMG_STAGING}" -ov -format UDZO -imagekey zlib-level=9 "${APP_NAME}.dmg" > /dev/null
+rm -rf "${DMG_STAGING}"
+
+echo "Built ${APP_BUNDLE} ($(du -sh "${APP_BUNDLE}" | cut -f1)) and ${APP_NAME}.dmg ($(du -sh "${APP_NAME}.dmg" | cut -f1)) successfully!"

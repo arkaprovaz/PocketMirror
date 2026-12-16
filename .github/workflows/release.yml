@@ -1,0 +1,41 @@
+name: Build & Release macOS DMG
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build PocketMirror.app & PocketMirror.dmg
+        run: |
+          chmod +x build_mac_app.sh
+          ./build_mac_app.sh
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release create "$TAG" PocketMirror.dmg \
+            --title "PocketMirror $TAG" \
+            --notes-file - << 'EOF'
+          ## PocketMirror for macOS (100% Free)
+
+          ### Installation
+          1. Download **`PocketMirror.dmg`** below and double-click to open it.
+          2. Drag **`PocketMirror.app`** onto the **`Applications`** shortcut.
+          3. **Allow on First Launch** (PocketMirror is ad-hoc signed, not Apple-notarized):
+             - **System Settings:** Open PocketMirror once → dismiss the warning → go to **System Settings → Privacy & Security → Security → Open Anyway**.
+             - **Or Terminal:** `xattr -cr /Applications/PocketMirror.app`
+          EOF

@@ -106,7 +106,14 @@ Want to save a quick photo, mark up a frame, or send a fun Polaroid snapshot to 
 
 ## Getting Started
 
-### Build & Run on Your Mac
+### Option 1: Download Ready-to-Use DMG (Easiest)
+1. Download **`PocketMirror.dmg`** from the **[GitHub Releases](https://github.com/arkaprovaz/PocketMirror/releases)** page.
+2. Double-click `PocketMirror.dmg` and drag **`PocketMirror.app`** onto the **`Applications`** folder shortcut.
+3. **Allow on First Launch** *(PocketMirror is free and ad-hoc signed, not notarized with a paid Apple Developer account)*:
+   - **System Settings (No Terminal):** Open `/Applications/PocketMirror.app` once → dismiss the macOS warning → open **System Settings → Privacy & Security** → scroll to **Security** and click **Open Anyway**.
+   - **Or Terminal (1-line):** `xattr -cr /Applications/PocketMirror.app`
+
+### Option 2: Build from Source
 Requires an Apple Silicon Mac (M1 or newer) running **macOS 14.0+** with Xcode installed:
 
 ```bash
@@ -118,7 +125,7 @@ open PocketMirror.app
 ```
 
 ### Sending to a Friend's MacBook
-See **[SHARING.md](SHARING.md)** for step-by-step instructions on zipping `PocketMirror.app` and opening it smoothly on another MacBook.
+See **[SHARING.md](SHARING.md)** for step-by-step instructions on sharing `PocketMirror.dmg` and opening it smoothly on another MacBook.
 
 ---
 
