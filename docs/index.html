@@ -771,6 +771,7 @@
     .reel-card video {
       width: 100%;
       aspect-ratio: 9 / 16;
+      object-fit: cover;
       border-radius: 1.1rem;
       background: #000;
       display: block;
@@ -815,6 +816,28 @@
     }
     .seg-btn.active { color: var(--text); }
 
+    .install-shot {
+      margin-top: 0.85rem;
+      width: 100%;
+      max-width: 28rem;
+      border-radius: 0.9rem;
+      border: 1px solid var(--border);
+      display: block;
+      box-shadow: var(--shadow-sm);
+    }
+    .dmg-download-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      padding-bottom: 1.4rem;
+      margin-bottom: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .dmg-meta {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
     .install-panel {
       display: none;
       background: var(--surface);
@@ -968,7 +991,7 @@
         PocketMirror opens in a blink, includes every pro feature for free, and shuts off the moment you click away.
       </p>
       <div class="hero-cta-row">
-        <a class="btn-primary pressable" href="#install">Get PocketMirror Free</a>
+        <a class="btn-primary pressable" href="#install">Download .dmg — Free</a>
         <a class="btn-ghost pressable" href="https://github.com/arkaprovaz/PocketMirror" target="_blank" rel="noopener">View on GitHub</a>
       </div>
 
@@ -1167,7 +1190,7 @@
 
       <div class="reels-grid">
         <div class="reel-card">
-          <video controls playsinline preload="metadata" poster="images/mirror-preview.png">
+          <video controls playsinline preload="metadata" poster="images/creator-reel-poster.jpg">
             <source src="PocketMirror-Creator-Reel.mp4" type="video/mp4" />
           </video>
           <div class="reel-meta">
@@ -1177,7 +1200,7 @@
         </div>
 
         <div class="reel-card">
-          <video controls playsinline preload="metadata" poster="images/notch-hover.png">
+          <video controls playsinline preload="metadata" poster="images/walkthrough-reel-poster.jpg">
             <source src="PocketMirror-Reel.mp4" type="video/mp4" />
           </video>
           <div class="reel-meta">
@@ -1197,16 +1220,55 @@
 
       <div class="segmented" id="installSegmented">
         <div class="segmented-thumb" id="segThumb"></div>
-        <button class="seg-btn active pressable" data-tab="source">Build from GitHub</button>
-        <button class="seg-btn pressable" data-tab="share">Install Shared .zip</button>
+        <button class="seg-btn active pressable" data-tab="dmg">Download .dmg</button>
+        <button class="seg-btn pressable" data-tab="source">Build from GitHub Source</button>
       </div>
 
-      <div class="install-panel active" id="tab-source">
+      <div class="install-panel active" id="tab-dmg">
+        <div class="dmg-download-row">
+          <a class="btn-primary pressable" href="PocketMirror.dmg" download="PocketMirror.dmg">
+            <span>Download PocketMirror.dmg</span>
+          </a>
+          <span class="dmg-meta">v1.0 • ~777 KB • Apple Silicon (M1+) • macOS 14+</span>
+        </div>
+
         <ol class="steps-list">
           <li class="step-item">
             <span class="step-num">1</span>
             <div>
-              <strong>Clone &amp; build the `.app` bundle</strong>
+              <strong>Open <code>PocketMirror.dmg</code> &amp; drag to Applications</strong>
+              <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Double-click the downloaded <code>.dmg</code>, then drag <code>PocketMirror.app</code> onto the <code>Applications</code> folder.</div>
+              <img class="install-shot" src="images/install-dmg.png" alt="Drag PocketMirror.app into Applications" />
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Open from Applications &amp; click Done on first-launch prompt</strong>
+              <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Because PocketMirror is free and ad-hoc signed without a paid Apple Developer subscription, macOS shows a one-time notice. Click <strong>Done</strong>.</div>
+              <img class="install-shot" src="images/install-gatekeeper.png" alt="macOS Gatekeeper first-launch prompt" />
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Allow in System Settings → Privacy &amp; Security</strong>
+              <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down to <strong>Security</strong>, and click <strong>Open Anyway</strong>. Then launch PocketMirror and grant Camera access.</div>
+              <img class="install-shot" src="images/install-security.png" alt="Allow PocketMirror via Open Anyway in Privacy & Security" />
+              <div style="color:var(--text-secondary);font-size:0.86rem;margin-top:0.85rem;">Prefer Terminal? Run this one-liner instead of Steps 2–3:</div>
+              <div class="code-box"><button class="copy-btn pressable" data-copy="xattr -cr /Applications/PocketMirror.app && open /Applications/PocketMirror.app">Copy</button>xattr -cr /Applications/PocketMirror.app
+open /Applications/PocketMirror.app</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="install-panel" id="tab-source">
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Clone &amp; build the <code>.app</code> bundle</strong>
               <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Requires Xcode 16+ / Swift 6+ tools installed on your Mac.</div>
               <div class="code-box"><button class="copy-btn pressable" data-copy="git clone https://github.com/arkaprovaz/PocketMirror.git && cd PocketMirror && chmod +x build_mac_app.sh && ./build_mac_app.sh && open PocketMirror.app">Copy</button>git clone https://github.com/arkaprovaz/PocketMirror.git
 cd PocketMirror
@@ -1220,28 +1282,6 @@ open PocketMirror.app</div>
             <div>
               <strong>Move to Applications &amp; allow Camera access</strong>
               <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Drag <code>PocketMirror.app</code> to <code>/Applications</code>, click the Hand Mirror menu bar icon (or press <code>⌘⇧M</code>), and grant Camera permission.</div>
-            </div>
-          </li>
-        </ol>
-      </div>
-
-      <div class="install-panel" id="tab-share">
-        <ol class="steps-list">
-          <li class="step-item">
-            <span class="step-num">1</span>
-            <div>
-              <strong>Zip with <code>ditto</code> before sending</strong>
-              <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Preserves macOS bundle attributes when sharing via AirDrop, Messages, or Drive.</div>
-              <div class="code-box"><button class="copy-btn pressable" data-copy="ditto -c -k --sequesterRsrc --keepParent PocketMirror.app PocketMirror.zip">Copy</button>ditto -c -k --sequesterRsrc --keepParent PocketMirror.app PocketMirror.zip</div>
-            </div>
-          </li>
-          <li class="step-item">
-            <span class="step-num">2</span>
-            <div>
-              <strong>Move to <code>/Applications</code> &amp; allow past Gatekeeper</strong>
-              <div style="color:var(--text-secondary);font-size:0.92rem;margin-top:0.2rem;">Use <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>, or run once in Terminal:</div>
-              <div class="code-box"><button class="copy-btn pressable" data-copy="xattr -cr /Applications/PocketMirror.app && open /Applications/PocketMirror.app">Copy</button>xattr -cr /Applications/PocketMirror.app
-open /Applications/PocketMirror.app</div>
             </div>
           </li>
         </ol>
