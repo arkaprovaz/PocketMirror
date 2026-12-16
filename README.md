@@ -12,6 +12,13 @@
   <img src="https://img.shields.io/badge/macOS-14%2B%20(Apple%20Silicon)-blue" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/size-~748%20KB-green" alt="Bundle size ~748 KB" />
   <img src="https://img.shields.io/badge/price-100%25%20Free-brightgreen" alt="100% Free" />
+  <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT License" />
+</p>
+
+<p align="center">
+  <a href="https://arkaprovaz.github.io/PocketMirror/"><strong>Website</strong></a> ·
+  <a href="https://github.com/arkaprovaz/PocketMirror/releases/latest"><strong>Download DMG</strong></a> ·
+  <a href="SHARING.md"><strong>Sharing Guide</strong></a>
 </p>
 
 ---
