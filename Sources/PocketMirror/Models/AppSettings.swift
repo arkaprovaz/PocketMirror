@@ -41,26 +41,118 @@ enum NotchAlignment: String, CaseIterable, Codable, Identifiable {
 }
 
 enum MenuBarIconOption: String, CaseIterable, Codable, Identifiable {
-    case mirror = "Mirror"
-    case camera = "Camera"
+    case handMirror = "Hand Mirror"
+    case webcamFilled = "Webcam Filled"
     case aperture = "Aperture"
-    case eye = "Eye"
-    case sparkles = "Sparkles"
-    case smile = "Smile"
-    case glasses = "Glasses"
+    case viewfinder = "Viewfinder"
+    case webcam = "Webcam"
+    case videoCircle = "Video Circle"
+    case face = "Face"
 
     var id: String { rawValue }
 
-    var symbolName: String {
+    var symbolName: String? {
         switch self {
-        case .mirror: return "rectangle.portrait.inset.filled"
-        case .camera: return "web.camera.fill"
+        case .handMirror: return nil
+        case .webcamFilled: return "web.camera.fill"
         case .aperture: return "camera.aperture"
-        case .eye: return "eye.fill"
-        case .sparkles: return "sparkles"
-        case .smile: return "face.smiling.inverse"
-        case .glasses: return "eyeglasses"
+        case .viewfinder: return "camera.viewfinder"
+        case .webcam: return "web.camera"
+        case .videoCircle: return "video.circle.fill"
+        case .face: return "face.smiling"
         }
+    }
+
+    @MainActor
+    func menuBarImage(pointSize: CGFloat = 15) -> NSImage {
+        if let symbolName {
+            let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .medium)
+            if let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: rawValue)?
+                .withSymbolConfiguration(config) {
+                img.isTemplate = true
+                return img
+            }
+        }
+        return Self.makeHandMirrorTemplateImage(size: pointSize + 3)
+    }
+
+    @MainActor
+    static func makeHandMirrorTemplateImage(size: CGFloat = 18) -> NSImage {
+        let img = NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
+            let s = rect.width / 18.0
+            NSColor.labelColor.setStroke()
+            NSColor.labelColor.setFill()
+
+            // Outer handheld mirror silhouette (rounded top, gently tapered into handle)
+            let frame = NSBezierPath()
+            frame.lineCapStyle = .round
+            frame.lineJoinStyle = .round
+
+            // Mirror head outline (elongated squircle-paddle mirror matching classic hand mirror)
+            frame.move(to: NSPoint(x: 7.7 * s, y: 7.8 * s))
+            frame.curve(
+                to: NSPoint(x: 4.5 * s, y: 12.6 * s),
+                controlPoint1: NSPoint(x: 5.3 * s, y: 8.5 * s),
+                controlPoint2: NSPoint(x: 4.4 * s, y: 10.3 * s)
+            )
+            frame.curve(
+                to: NSPoint(x: 9.0 * s, y: 16.9 * s),
+                controlPoint1: NSPoint(x: 4.6 * s, y: 15.6 * s),
+                controlPoint2: NSPoint(x: 6.2 * s, y: 16.9 * s)
+            )
+            frame.curve(
+                to: NSPoint(x: 13.5 * s, y: 12.6 * s),
+                controlPoint1: NSPoint(x: 11.8 * s, y: 16.9 * s),
+                controlPoint2: NSPoint(x: 13.4 * s, y: 15.6 * s)
+            )
+            frame.curve(
+                to: NSPoint(x: 10.3 * s, y: 7.8 * s),
+                controlPoint1: NSPoint(x: 13.6 * s, y: 10.3 * s),
+                controlPoint2: NSPoint(x: 12.7 * s, y: 8.5 * s)
+            )
+            frame.lineWidth = 1.4 * s
+            frame.stroke()
+
+            // Sleek tapered handle
+            let handle = NSBezierPath()
+            handle.move(to: NSPoint(x: 7.55 * s, y: 8.05 * s))
+            handle.curve(
+                to: NSPoint(x: 8.15 * s, y: 2.0 * s),
+                controlPoint1: NSPoint(x: 7.8 * s, y: 6.0 * s),
+                controlPoint2: NSPoint(x: 7.95 * s, y: 3.8 * s)
+            )
+            handle.curve(
+                to: NSPoint(x: 9.0 * s, y: 1.05 * s),
+                controlPoint1: NSPoint(x: 8.22 * s, y: 1.35 * s),
+                controlPoint2: NSPoint(x: 8.55 * s, y: 1.05 * s)
+            )
+            handle.curve(
+                to: NSPoint(x: 9.85 * s, y: 2.0 * s),
+                controlPoint1: NSPoint(x: 9.45 * s, y: 1.05 * s),
+                controlPoint2: NSPoint(x: 9.78 * s, y: 1.35 * s)
+            )
+            handle.curve(
+                to: NSPoint(x: 10.45 * s, y: 8.05 * s),
+                controlPoint1: NSPoint(x: 10.05 * s, y: 3.8 * s),
+                controlPoint2: NSPoint(x: 10.2 * s, y: 6.0 * s)
+            )
+            handle.close()
+            handle.fill()
+
+            // Subtle reflection shine lines inside the mirror glass
+            let shine = NSBezierPath()
+            shine.lineCapStyle = .round
+            shine.move(to: NSPoint(x: 6.8 * s, y: 12.9 * s))
+            shine.line(to: NSPoint(x: 8.5 * s, y: 14.6 * s))
+            shine.move(to: NSPoint(x: 7.7 * s, y: 11.8 * s))
+            shine.line(to: NSPoint(x: 9.9 * s, y: 14.0 * s))
+            shine.lineWidth = 0.85 * s
+            shine.stroke()
+
+            return true
+        }
+        img.isTemplate = true
+        return img
     }
 }
 
@@ -139,10 +231,6 @@ final class AppSettings {
         didSet { defaults.set(menuBarIcon.rawValue, forKey: Keys.menuBarIcon) }
     }
 
-    var showActiveIndicatorDot: Bool {
-        didSet { defaults.set(showActiveIndicatorDot, forKey: Keys.showActiveIndicatorDot) }
-    }
-
     var globalHotKeyEnabled: Bool {
         didSet { defaults.set(globalHotKeyEnabled, forKey: Keys.globalHotKeyEnabled) }
     }
@@ -216,7 +304,6 @@ final class AppSettings {
         static let notchTriggerEnabled = "notchTriggerEnabled"
         static let notchGlowEffectEnabled = "notchGlowEffectEnabled"
         static let menuBarIcon = "menuBarIcon"
-        static let showActiveIndicatorDot = "showActiveIndicatorDot"
         static let globalHotKeyEnabled = "globalHotKeyEnabled"
         static let hotKeyCode = "hotKeyCode"
         static let hotKeyModifiers = "hotKeyModifiers"
@@ -231,7 +318,7 @@ final class AppSettings {
         isMirrored = defaults.object(forKey: Keys.isMirrored) as? Bool ?? true
         isFlippedVertically = defaults.bool(forKey: Keys.isFlippedVertically)
         zoomLevel = defaults.object(forKey: Keys.zoomLevel) as? Double ?? 1.0
-        cornerRadius = defaults.object(forKey: Keys.cornerRadius) as? Double ?? 22.0
+        cornerRadius = defaults.object(forKey: Keys.cornerRadius) as? Double ?? 20.0
         aspectRatio = PreviewAspectRatio(rawValue: defaults.string(forKey: Keys.aspectRatio) ?? "") ?? .standard4x3
         anchorPosition = WindowAnchorPosition(rawValue: defaults.string(forKey: Keys.anchorPosition) ?? "") ?? .menuBar
         notchAlignment = NotchAlignment(rawValue: defaults.string(forKey: Keys.notchAlignment) ?? "") ?? .center
@@ -242,8 +329,7 @@ final class AppSettings {
         micCheckEnabled = defaults.bool(forKey: Keys.micCheckEnabled)
         notchTriggerEnabled = defaults.object(forKey: Keys.notchTriggerEnabled) as? Bool ?? true
         notchGlowEffectEnabled = defaults.object(forKey: Keys.notchGlowEffectEnabled) as? Bool ?? true
-        menuBarIcon = MenuBarIconOption(rawValue: defaults.string(forKey: Keys.menuBarIcon) ?? "") ?? .mirror
-        showActiveIndicatorDot = defaults.object(forKey: Keys.showActiveIndicatorDot) as? Bool ?? true
+        menuBarIcon = MenuBarIconOption(rawValue: defaults.string(forKey: Keys.menuBarIcon) ?? "") ?? .handMirror
         globalHotKeyEnabled = defaults.object(forKey: Keys.globalHotKeyEnabled) as? Bool ?? true
         hotKeyCode = UInt32(defaults.object(forKey: Keys.hotKeyCode) as? Int ?? kVK_ANSI_M)
         hotKeyModifiers = UInt32(defaults.object(forKey: Keys.hotKeyModifiers) as? Int ?? (cmdKey | shiftKey))

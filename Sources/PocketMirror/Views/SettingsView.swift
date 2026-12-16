@@ -223,8 +223,9 @@ struct SettingsView: View {
                         Button {
                             settings.menuBarIcon = option
                         } label: {
-                            Image(systemName: option.symbolName)
-                                .font(.system(size: 16))
+                            Image(nsImage: option.menuBarImage(pointSize: 15))
+                                .renderingMode(.template)
+                                .foregroundStyle(.primary)
                                 .frame(width: 34, height: 30)
                                 .background(
                                     RoundedRectangle(cornerRadius: 7)
@@ -239,7 +240,6 @@ struct SettingsView: View {
                         .help(option.rawValue)
                     }
                 }
-                Toggle("Show active green dot in menu bar", isOn: $settings.showActiveIndicatorDot)
             }
         }
         .formStyle(.grouped)

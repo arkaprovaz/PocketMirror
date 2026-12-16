@@ -16,9 +16,10 @@ mkdir -p "${APP_BUNDLE}/Contents/MacOS" "${APP_BUNDLE}/Contents/Resources"
 # 1. Generate app icon (.icns)
 swift -module-cache-path /tmp/swift-module-cache Scripts/make_icon.swift "${APP_BUNDLE}/Contents/Resources/${APP_NAME}.icns"
 
-# 2. Compile Swift sources
-swiftc -O -whole-module-optimization -parse-as-library \
+# 2. Compile Swift sources (optimized for size)
+swiftc -Osize -whole-module-optimization -parse-as-library \
     -disable-sandbox \
+    -Xlinker -dead_strip \
     -target "${TARGET_OS}" \
     -module-cache-path /tmp/swift-module-cache \
     Sources/PocketMirror/Models/*.swift \
@@ -35,7 +36,7 @@ swiftc -O -whole-module-optimization -parse-as-library \
     -framework Carbon \
     -framework ServiceManagement
 
-strip -x "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
+strip "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
 echo -n "APPL????" > "${APP_BUNDLE}/Contents/PkgInfo"
 
 # 3. Write Info.plist

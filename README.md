@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-14%2B%20(Apple%20Silicon)-blue" alt="macOS 14+" />
-  <img src="https://img.shields.io/badge/size-~1.4%20MB-green" alt="Bundle size ~1.4 MB" />
+  <img src="https://img.shields.io/badge/size-~748%20KB-green" alt="Bundle size ~748 KB" />
   <img src="https://img.shields.io/badge/price-100%25%20Free-brightgreen" alt="100% Free" />
 </p>
 
@@ -54,7 +54,7 @@ Want to save a quick photo, mark up a frame, or send a fun Polaroid snapshot to 
 ## Features & How They Help You
 
 ### 1. One-Click Menu Bar & Shortcut Access
-- **What it does:** Lives quietly in the top-right macOS menu bar (never cluttering your Dock) and opens with a single click or **`⌘⇧M`**.
+- **What it does:** Lives quietly in the top-right macOS menu bar (never cluttering your Dock, showing **PocketMirror** on hover) and opens with a single click or **`⌘⇧M`**.
 - **Why it helps:** No searching for apps or waiting for heavy video tools to load—check yourself in under a second right before a meeting starts, then click anywhere outside (or press `Esc`) to close it instantly.
 
 ### 2. Notch & Camera-Edge Trigger
@@ -86,7 +86,7 @@ Want to save a quick photo, mark up a frame, or send a fun Polaroid snapshot to 
 - **Why it helps:** Preview how macOS video effects and framing look before you use them on a live call.
 
 ### 9. Tailored to Your Setup
-- **What it does:** Customize your aspect ratio (`4:3`, `16:9`, `1:1`, `3:4`), corner roundness, mirror/vertical flip defaults, `1.0x–2.5x` zoom, custom menu bar icon (7 styles + active green dot), custom global hotkey, and **Launch at Login** in Preferences.
+- **What it does:** Customize your aspect ratio (`4:3`, `16:9`, `1:1`, `3:4`), corner roundness (default `20pt`), mirror/vertical flip defaults, `1.0x–2.5x` zoom, custom menu bar icon (**Hand Mirror** default + 6 camera/face styles), custom global hotkey, and **Launch at Login** in Preferences.
 - **Why it helps:** Set it up once to match your desk, camera angle, and menu bar style—and forget about it until you need it.
 
 ---

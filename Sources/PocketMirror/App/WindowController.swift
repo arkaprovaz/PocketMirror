@@ -114,6 +114,7 @@ final class AppCoordinator: NSObject, NSWindowDelegate {
             button.target = self
             button.action = #selector(statusItemClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.toolTip = "PocketMirror"
         }
     }
 
@@ -137,8 +138,6 @@ final class AppCoordinator: NSObject, NSWindowDelegate {
         func track() {
             withObservationTracking {
                 _ = settings.menuBarIcon
-                _ = settings.showActiveIndicatorDot
-                _ = camera.isRunning
                 _ = settings.aspectRatio
                 _ = settings.smartWindowAlwaysOnTop
             } onChange: { [weak self] in
@@ -154,36 +153,8 @@ final class AppCoordinator: NSObject, NSWindowDelegate {
 
     func updateStatusBarAppearance() {
         guard let button = statusItem.button else { return }
-        let symbolConfig = NSImage.SymbolConfiguration(pointSize: 15, weight: .medium)
-        guard let baseSymbol = NSImage(
-            systemSymbolName: settings.menuBarIcon.symbolName,
-            accessibilityDescription: "PocketMirror"
-        )?.withSymbolConfiguration(symbolConfig) else {
-            return
-        }
-
-        if settings.showActiveIndicatorDot && camera.isRunning {
-            let size = NSSize(width: 22, height: 18)
-            let composite = NSImage(size: size, flipped: false) { rect in
-                baseSymbol.isTemplate = true
-                let iconSize = baseSymbol.size
-                let iconOrigin = NSPoint(
-                    x: (rect.width - iconSize.width) / 2 - 1,
-                    y: (rect.height - iconSize.height) / 2
-                )
-                baseSymbol.draw(in: NSRect(origin: iconOrigin, size: iconSize))
-
-                let dotRect = NSRect(x: rect.width - 6.5, y: 2.5, width: 5, height: 5)
-                NSColor.systemGreen.setFill()
-                NSBezierPath(ovalIn: dotRect).fill()
-                return true
-            }
-            composite.isTemplate = false
-            button.image = composite
-        } else {
-            baseSymbol.isTemplate = true
-            button.image = baseSymbol
-        }
+        button.image = settings.menuBarIcon.menuBarImage(pointSize: 15)
+        button.toolTip = "PocketMirror"
     }
 
     @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
