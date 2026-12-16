@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PocketMirror — Instant Camera &amp; Mic Check for macOS</title>
+  <meta name="description" content="A lightweight (~748 KB), 100% free native macOS camera and mic check tucked into your menu bar and MacBook notch." />
+  <link rel="icon" type="image/png" href="images/icon.png" />
+  <meta property="og:title" content="PocketMirror for macOS" />
+  <meta property="og:description" content="Hover your MacBook notch, check your camera &amp; mic in 1 second, 100% free and open source." />
+  <meta property="og:image" content="images/mirror-preview.png" />
+  <style>
+    :root {
+      --bg: #080b14;
+      --bg-elev: #0f1524;
+      --card: rgba(255, 255, 255, 0.045);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --text: #f3f6fc;
+      --muted: #a1adc5;
+      --accent: #3b82f6;
+      --accent-2: #6366f1;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --radius: 22px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background:
+        radial-gradient(900px 540px at 15% -10%, rgba(59, 130, 246, 0.18), transparent 65%),
+        radial-gradient(850px 500px at 85% 5%, rgba(99, 102, 241, 0.16), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: rgba(8, 11, 20, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text) !important;
+      font-weight: 600;
+      font-size: 0.86rem;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .nav-cta:hover { background: rgba(255, 255, 255, 0.17); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #bfdbfe;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    h1 {
+      margin: 0 auto 18px;
+      max-width: 780px;
+      font-size: clamp(2.35rem, 5vw, 3.85rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      background: linear-gradient(180deg, #ffffff 10%, #c7d4ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      margin: 0 auto 30px;
+      max-width: 630px;
+      font-size: 1.15rem;
+      color: var(--muted);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 44px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 30px rgba(59, 130, 246, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(59, 130, 246, 0.45);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* Interactive MacBook Simulator */
+    .mac-demo-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .demo-caption {
+      font-size: 0.86rem;
+      color: #93c5fd;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .mac-screen {
+      position: relative;
+      height: 440px;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(600px 320px at 82% 18%, rgba(245, 158, 11, 0.14), transparent 60%),
+        radial-gradient(620px 380px at 22% 72%, rgba(20, 184, 166, 0.18), transparent 60%),
+        linear-gradient(145deg, #0b1222 0%, #15213d 55%, #0c1427 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      user-select: none;
+    }
+    .mac-menubar {
+      position: relative;
+      height: 34px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(12px);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .mac-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mac-menu-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .menubar-icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .menubar-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .menubar-icon-btn[data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(15, 20, 32, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .menubar-icon-btn:hover::after { opacity: 1; }
+
+    /* Interactive Notch */
+    .notch-btn {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 158px;
+      height: 32px;
+      background: #040508;
+      border-radius: 0 0 12px 12px;
+      border: 1.5px solid transparent;
+      border-top: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.22s ease, border-color 0.22s ease;
+      z-index: 15;
+    }
+    .notch-btn:hover,
+    .notch-btn.lit {
+      border-color: rgba(96, 165, 250, 0.9);
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.8), inset 0 -2px 8px rgba(255, 255, 255, 0.28);
+    }
+    .notch-ripple {
+      position: absolute;
+      inset: -2px;
+      border-radius: 0 0 14px 14px;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .notch-btn:hover .notch-ripple {
+      animation: notchRipple 0.75s ease-out forwards;
+    }
+    @keyframes notchRipple {
+      0% { transform: scaleX(0.95) scaleY(0.9); opacity: 0.95; }
+      100% { transform: scaleX(1.16) scaleY(1.3); opacity: 0; }
+    }
+    .notch-led {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1f2937;
+      margin-left: 16px;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .notch-led.on {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .notch-hint {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(6, 9, 15, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 14;
+    }
+    .notch-hint.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .notch-hint-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Interactive Mirror Window inside Mac Screen */
+    .mirror-popup {
+      position: relative;
+      width: 380px;
+      height: 285px;
+      margin: 14px auto 0;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #273247 0%, #171d2d 100%);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.58);
+      transition: opacity 0.22s cubic-bezier(.22,1,.36,1), transform 0.22s cubic-bezier(.22,1,.36,1);
+      z-index: 10;
+    }
+    .mirror-popup.closed {
+      opacity: 0;
+      transform: scale(0.88) translateY(-14px);
+      pointer-events: none;
+    }
+    .mirror-webcam-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+    .mirror-silhouette {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 24px;
+      background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.2), transparent 55%), linear-gradient(180deg, #2b354b, #192031);
+    }
+    .sil-head {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.17);
+      margin-bottom: 12px;
+    }
+    .sil-body {
+      width: 158px;
+      height: 92px;
+      border-radius: 48px 48px 16px 16px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .mirror-hud {
+      position: relative;
+      height: 100%;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 1;
+      transition: opacity 0.18s ease;
+      background: linear-gradient(180deg, rgba(0,0,0,0.34) 0%, transparent 28%, transparent 72%, rgba(0,0,0,0.4) 100%);
+    }
+    .mirror-popup:not(:hover) .mirror-hud.autohide { opacity: 0.15; }
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(15, 20, 32, 0.56);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .glass-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 20, 32, 0.56);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .mic-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .mic-bar {
+      width: 3.5px;
+      height: 8px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: background 0.1s;
+    }
+    .mic-bar.lit { background: var(--green); }
+    .mic-bar.warn { background: #eab308; }
+    .reaction-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .reaction-particle {
+      position: absolute;
+      bottom: 24px;
+      font-size: 24px;
+      animation: floatUp 1.5s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-230px) scale(1.25); opacity: 0; }
+    }
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .flash-overlay.active { opacity: 0.85; transition: none; }
+
+    .mac-dock {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+    }
+    .dock-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+    }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .section-eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.75rem, 3.3vw, 2.55rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 680px;
+      margin: 0 0 36px;
+    }
+
+    /* Why story card */
+    .story-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .story-card p {
+      margin: 0 0 16px;
+      color: #cdd6ea;
+      font-size: 1.04rem;
+    }
+    .story-card p:last-child { margin-bottom: 0; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .stat-box {
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .stat-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+    }
+    .stat-lbl {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Feature Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .feature-card.span-2 { grid-column: span 2; }
+    .feature-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      letter-spacing: -0.015em;
+    }
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .feature-img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: block;
+    }
+    .icon-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .icon-chip {
+      width: 44px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+    }
+    .icon-chip.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.22);
+      color: #fff;
+    }
+
+    /* Reels Section */
+    .reels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 380px));
+      justify-content: center;
+      gap: 32px;
+    }
+    .reel-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 18px;
+      text-align: left;
+    }
+    .reel-card video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 18px;
+      background: #000;
+      display: block;
+    }
+    .reel-meta {
+      padding: 14px 4px 4px;
+    }
+    .reel-meta h3 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+    .reel-meta p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Install Section */
+    .install-tabs {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 9px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .install-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 30px;
+    }
+    .install-panel.active { display: block; }
+    .steps-list {
+      display: grid;
+      gap: 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #93c5fd;
+    }
+    .code-box {
+      position: relative;
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #05070e;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 40px 0 56px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+    .footer-links a:hover { color: #fff; }
+
+    @media (max-width: 860px) {
+      .story-card { grid-template-columns: 1fr; }
+      .bento { grid-template-columns: 1fr; }
+      .feature-card.span-2 { grid-column: span 1; }
+      .reels-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .mirror-popup { width: 90%; height: 250px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="images/icon.png" alt="PocketMirror icon" />
+        <span>PocketMirror</span>
+      </a>
+      <div class="nav-links">
+        <a href="#why">Why?</a>
+        <a href="#features">Features</a>
+        <a href="#reels">Videos</a>
+        <a href="#install">Install</a>
+        <a class="nav-cta" href="https://github.com/arkaprovaz/PocketMirror" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="pill-badge">
+        <span class="pill-dot"></span>
+        <span>100% Free &amp; Open Source • Native macOS (~748 KB)</span>
+      </div>
+      <h1>A quick camera &amp; mic check, right from your menu bar — and notch.</h1>
+      <p class="hero-sub">
+        Stop launching Photo Booth or joining Zoom early just to check your hair, lighting, and microphone.
+        PocketMirror opens in a blink, includes every pro feature for free, and turns your camera off the instant you close it.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="#install">Get PocketMirror Free</a>
+        <a class="btn-secondary" href="https://github.com/arkaprovaz/PocketMirror" target="_blank" rel="noopener">View Source on GitHub</a>
+      </div>
+
+      <!-- Interactive Mac Demo inspired by handmirror.app -->
+      <div class="mac-demo-wrap">
+        <div class="demo-caption">Interactive demo — hover or click the notch (or the hand-mirror icon) below</div>
+        <div class="mac-screen" id="macScreen">
+          <div class="mac-menubar">
+            <div class="mac-menu-left">
+              <strong>Finder</strong>
+              <span>File</span>
+              <span>Edit</span>
+              <span>View</span>
+            </div>
+            <div class="mac-menu-right">
+              <button class="menubar-icon-btn" id="menuBarToggleBtn" data-tooltip="PocketMirror" aria-label="Toggle PocketMirror">
+                <!-- Hand Mirror SVG matching the app's default menu bar icon -->
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                  <path d="M7.7 10.2C5.3 9.5 4.4 7.7 4.5 5.4C4.6 2.4 6.2 1.1 9 1.1C11.8 1.1 13.4 2.4 13.5 5.4C13.6 7.7 12.7 9.5 10.3 10.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                  <path d="M7.55 9.95C7.8 12 7.95 14.2 8.15 16C8.22 16.65 8.55 16.95 9 16.95C9.45 16.95 9.78 16.65 9.85 16C10.05 14.2 10.2 12 10.45 9.95Z" fill="currentColor"/>
+                  <path d="M6.8 5.1L8.5 3.4M7.7 6.2L9.9 4" stroke="currentColor" stroke-width="0.9" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <span>Wi-Fi</span>
+              <span>10:00 AM</span>
+            </div>
+          </div>
+
+          <!-- Interactive Notch Trigger -->
+          <button class="notch-btn" id="notchBtn" aria-label="Hover or click MacBook notch">
+            <span class="notch-ripple"></span>
+            <span class="notch-led" id="notchLed"></span>
+          </button>
+          <div class="notch-hint" id="notchHint">
+            <span class="notch-hint-dot"></span>
+            <span id="notchHintText">Click to open mirror</span>
+          </div>
+
+          <!-- Simulated Mirror Window -->
+          <div class="mirror-popup" id="mirrorPopup">
+            <div class="mirror-silhouette" id="mirrorPlaceholder">
+              <div class="sil-head"></div>
+              <div class="sil-body"></div>
+            </div>
+            <video class="mirror-webcam-bg" id="liveWebcamVideo" autoplay playsinline muted style="display:none; transform: scaleX(-1);"></video>
+            <div class="reaction-layer" id="reactionLayer"></div>
+            <div class="flash-overlay" id="flashOverlay"></div>
+
+            <div class="mirror-hud autohide">
+              <div class="hud-row">
+                <button class="glass-pill" id="demoCamBtn" title="Switch camera">
+                  <span style="width:7px;height:7px;border-radius:50%;background:#22c55e;"></span>
+                  <span id="demoCamLabel">FaceTime HD Camera</span>
+                  <span style="opacity:.7">⌄</span>
+                </button>
+                <div style="display:flex;gap:6px;">
+                  <button class="glass-pill" id="tryRealCamBtn" title="Preview with your browser webcam">Live Cam</button>
+                  <button class="glass-circle" id="closeMirrorBtn" title="Close">✕</button>
+                </div>
+              </div>
+
+              <div class="hud-row">
+                <button class="glass-pill" id="demoMicBtn" title="Toggle Mic Check">
+                  <span>🎙️</span>
+                  <span>Mic</span>
+                  <span class="mic-bars" id="micBars">
+                    <span class="mic-bar lit"></span>
+                    <span class="mic-bar lit"></span>
+                    <span class="mic-bar lit"></span>
+                    <span class="mic-bar lit"></span>
+                    <span class="mic-bar lit"></span>
+                    <span class="mic-bar"></span>
+                    <span class="mic-bar"></span>
+                    <span class="mic-bar"></span>
+                  </span>
+                </button>
+                <div style="display:flex;gap:6px;">
+                  <button class="glass-circle" id="demoReactBtn" title="Burst reaction">🎉</button>
+                  <button class="glass-pill" id="demoSnapBtn" title="Flash Snap">📷 Snap</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mac-dock">
+            <div class="dock-dot" style="background:linear-gradient(#38bdf8,#2563eb)"></div>
+            <div class="dock-dot" style="background:linear-gradient(#f87171,#dc2626)"></div>
+            <div class="dock-dot" style="background:linear-gradient(#818cf8,#4f46e5)"></div>
+            <div class="dock-dot" style="background:linear-gradient(#34d399,#059669)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="why">
+    <div class="container">
+      <div class="story-card">
+        <div>
+          <div class="section-eyebrow">Yeah, but why?</div>
+          <h2>Ten seconds before a meeting shouldn’t feel stressful.</h2>
+          <p>
+            You’re jumping between back-to-back Zoom, Google Meet, or Teams calls. You open Spotlight, type
+            “Phot…”, and accidentally open Photoshop instead of Photo Booth—or join your call early just to check your hair.
+          </p>
+          <p>
+            <strong>PocketMirror</strong> sits quietly in your menu bar (never cluttering your Dock) and turns your MacBook notch into a secret mirror trigger. Hover the notch, click once, verify your framing and mic levels without echo, and click away.
+          </p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-val">~748 KB</div>
+            <div class="stat-lbl">Tiny native Swift app</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">$0</div>
+            <div class="stat-lbl">Every pro feature free</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">0 ms</div>
+            <div class="stat-lbl">No telemetry or network</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">⌘⇧M</div>
+            <div class="stat-lbl">Instant global shortcut</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-eyebrow">Features</div>
+      <h2>Everything you actually need before hitting “Join”.</h2>
+      <p class="lead">Every pro-style utility included out of the box—no paywalls, no subscriptions, no Electron bloat.</p>
+
+      <div class="bento">
+        <div class="feature-card span-2">
+          <div>
+            <h3>Notch &amp; Camera-Edge Trigger</h3>
+            <p>
+              Hover your MacBook’s notch (or the top-center camera bezel edge on non-notch MacBooks) to light it up with a subtle ripple.
+              Keep your pointer there for 1.4 seconds to see <em>“Click to open mirror”</em>, and click to open right underneath your webcam—while keeping every pixel below the notch 100% click-through.
+            </p>
+          </div>
+          <img class="feature-img" src="images/notch-hover.png" alt="Notch hover edge glow and dwell hint" />
+        </div>
+
+        <div class="feature-card">
+          <div>
+            <h3>Snap Studio (Polaroid + Marker)</h3>
+            <p>
+              Capture an instant still from your camera, doodle over it with 6 marker colors, add a Polaroid caption, and copy or export to PNG.
+            </p>
+          </div>
+          <img class="feature-img" src="images/snap-studio.png" alt="Snap Studio Polaroid markup editor" />
+        </div>
+
+        <div class="feature-card span-2">
+          <div>
+            <h3>Liquid Glass UI, Mic Check &amp; Multi-Camera</h3>
+            <p>
+              Rounded 20px corners with auto-hiding macOS Liquid Glass controls. Switch between FaceTime HD, iPhone Continuity Camera, and USB webcams—and check live microphone levels with zero audio loopback.
+            </p>
+          </div>
+          <img class="feature-img" src="images/mirror-preview.png" alt="PocketMirror Liquid Glass window preview" />
+        </div>
+
+        <div class="feature-card">
+          <div>
+            <h3>Custom Menu Bar Icons &amp; Placement</h3>
+            <p>
+              Starts with the classic Hand Mirror icon (plus 6 camera &amp; face styles) and shows <strong>PocketMirror</strong> on hover. Right-click the menu bar icon to pop out an always-on-top Smart Window or choose Left / Center / Right placement below the notch.
+            </p>
+            <div class="icon-row" aria-label="Menu bar icon options">
+              <div class="icon-chip active" title="Hand Mirror (Default)">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                  <path d="M7.7 10.2C5.3 9.5 4.4 7.7 4.5 5.4C4.6 2.4 6.2 1.1 9 1.1C11.8 1.1 13.4 2.4 13.5 5.4C13.6 7.7 12.7 9.5 10.3 10.2" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                  <path d="M7.55 9.95C7.8 12 7.95 14.2 8.15 16C8.22 16.65 8.55 16.95 9 16.95C9.45 16.95 9.78 16.65 9.85 16C10.05 14.2 10.2 12 10.45 9.95Z" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="icon-chip" title="Webcam Filled">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7.5" r="5" fill="currentColor"/><circle cx="9" cy="7.5" r="2" fill="#0f1524"/><path d="M6.5 14.5H11.5M9 12.5V14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+              <div class="icon-chip" title="Aperture">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.45"/><path d="M9 2.5L11.5 9M14.6 5.8L9 9M14.6 12.2L6.5 9M9 15.5L6.5 9M3.4 12.2L9 9M3.4 5.8L11.5 9" stroke="currentColor" stroke-width="1.15"/></svg>
+              </div>
+              <div class="icon-chip" title="Viewfinder">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M3 6V4C3 3.45 3.45 3 4 3H6M12 3H14C14.55 3 15 3.45 15 4V6M15 12V14C15 14.55 14.55 15 14 15H12M6 15H4C3.45 15 3 14.55 3 14V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>
+              </div>
+              <div class="icon-chip" title="Webcam">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7.5" r="4.8" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="7.5" r="1.7" fill="currentColor"/><path d="M6.2 14.8H11.8M9 12.3V14.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="icon-chip" title="Video Circle">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.8" fill="currentColor"/><rect x="5.4" y="6.8" width="4.8" height="4.4" rx="1" fill="#0f1524"/><path d="M10.7 8.2L12.9 6.9V11.1L10.7 9.8V8.2Z" fill="#0f1524"/></svg>
+              </div>
+              <div class="icon-chip" title="Face">
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.45"/><circle cx="6.8" cy="7.5" r="0.9" fill="currentColor"/><circle cx="11.2" cy="7.5" r="0.9" fill="currentColor"/><path d="M6.2 10.8C6.8 12.1 7.8 12.7 9 12.7C10.2 12.7 11.2 12.1 11.8 10.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reels">
+    <div class="container">
+      <div class="section-eyebrow">See It In Action</div>
+      <h2>Two quick Reels showcasing PocketMirror.</h2>
+      <p class="lead">Watch how PocketMirror fits into back-to-back remote calls—or browse the full feature tour.</p>
+
+      <div class="reels-grid">
+        <div class="reel-card">
+          <video controls playsinline preload="metadata" poster="images/mirror-preview.png">
+            <source src="PocketMirror-Creator-Reel.mp4" type="video/mp4" />
+          </video>
+          <div class="reel-meta">
+            <h3>Day-in-the-Life Story (with Voiceover)</h3>
+            <p>How PocketMirror saves time between back-to-back Zoom, Meet, and Teams calls.</p>
+          </div>
+        </div>
+
+        <div class="reel-card">
+          <video controls playsinline preload="metadata" poster="images/notch-hover.png">
+            <source src="PocketMirror-Reel.mp4" type="video/mp4" />
+          </video>
+          <div class="reel-meta">
+            <h3>Feature Walkthrough Reel</h3>
+            <p>Notch edge ripple, Mic Check, Reactions Playground, and Polaroid Snap Studio.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="container">
+      <div class="section-eyebrow">Install</div>
+      <h2>Up and running in under a minute.</h2>
+      <p class="lead">Requires an Apple Silicon Mac (M1 or newer) running macOS 14.0+.</p>
+
+      <div class="install-tabs">
+        <button class="tab-btn active" data-tab="source">Build from GitHub (Your Mac)</button>
+        <button class="tab-btn" data-tab="share">Install Shared .zip (Friend’s Mac)</button>
+      </div>
+
+      <div class="install-panel active" id="tab-source">
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Clone the repository &amp; build the `.app` bundle</strong>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:0.93rem;">Requires Xcode 16+ / Swift 6+ command-line tools.</p>
+              <div class="code-box"><button class="copy-btn" data-copy="git clone https://github.com/arkaprovaz/PocketMirror.git && cd PocketMirror && chmod +x build_mac_app.sh && ./build_mac_app.sh && open PocketMirror.app">Copy</button>git clone https://github.com/arkaprovaz/PocketMirror.git
+cd PocketMirror
+chmod +x build_mac_app.sh
+./build_mac_app.sh
+open PocketMirror.app</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Move to Applications &amp; grant Camera access</strong>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:0.93rem;">Drag <code>PocketMirror.app</code> into <code>/Applications</code>, click the Hand Mirror icon in your menu bar (or press <code>⌘⇧M</code>), and allow Camera permission.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="install-panel" id="tab-share">
+        <ol class="steps-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Package with <code>ditto</code> before sending</strong>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:0.93rem;">Preserves macOS bundle permissions cleanly when sending via AirDrop, Messages, or Drive.</p>
+              <div class="code-box"><button class="copy-btn" data-copy="ditto -c -k --sequesterRsrc --keepParent PocketMirror.app PocketMirror.zip">Copy</button>ditto -c -k --sequesterRsrc --keepParent PocketMirror.app PocketMirror.zip</div>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Unzip, drag into <code>/Applications</code>, and clear Gatekeeper</strong>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:0.93rem;">Because the app is ad-hoc signed, either click <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>, or run once in Terminal:</p>
+              <div class="code-box"><button class="copy-btn" data-copy="xattr -cr /Applications/PocketMirror.app && open /Applications/PocketMirror.app">Copy</button>xattr -cr /Applications/PocketMirror.app
+open /Applications/PocketMirror.app</div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>PocketMirror</strong> — 100% offline, zero telemetry, zero ads. Made for macOS.
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/arkaprovaz/PocketMirror" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/arkaprovaz/PocketMirror/blob/main/README.md" target="_blank" rel="noopener">README</a>
+        <a href="https://github.com/arkaprovaz/PocketMirror/blob/main/SHARING.md" target="_blank" rel="noopener">Sharing Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const notchBtn = document.getElementById('notchBtn');
+    const notchHint = document.getElementById('notchHint');
+    const notchHintText = document.getElementById('notchHintText');
+    const notchLed = document.getElementById('notchLed');
+    const mirrorPopup = document.getElementById('mirrorPopup');
+    const menuBarToggleBtn = document.getElementById('menuBarToggleBtn');
+    const closeMirrorBtn = document.getElementById('closeMirrorBtn');
+    const demoCamBtn = document.getElementById('demoCamBtn');
+    const demoCamLabel = document.getElementById('demoCamLabel');
+    const demoMicBtn = document.getElementById('demoMicBtn');
+    const micBars = Array.from(document.querySelectorAll('#micBars .mic-bar'));
+    const demoReactBtn = document.getElementById('demoReactBtn');
+    const reactionLayer = document.getElementById('reactionLayer');
+    const demoSnapBtn = document.getElementById('demoSnapBtn');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const tryRealCamBtn = document.getElementById('tryRealCamBtn');
+    const liveWebcamVideo = document.getElementById('liveWebcamVideo');
+    const mirrorPlaceholder = document.getElementById('mirrorPlaceholder');
+
+    let isOpen = true;
+    let dwellTimer = null;
+    let micActive = true;
+    let camIdx = 0;
+    const cams = ['FaceTime HD Camera', 'iPhone Continuity Camera', 'USB Webcam'];
+    let liveStream = null;
+
+    function syncMirrorState() {
+      mirrorPopup.classList.toggle('closed', !isOpen);
+      notchLed.classList.toggle('on', isOpen);
+      notchHintText.textContent = isOpen ? 'Click notch to hide' : 'Click to open mirror';
+    }
+    syncMirrorState();
+
+    function toggleMirror() {
+      isOpen = !isOpen;
+      notchHint.classList.remove('visible');
+      clearTimeout(dwellTimer);
+      syncMirrorState();
+    }
+
+    notchBtn.addEventListener('mouseenter', () => {
+      clearTimeout(dwellTimer);
+      dwellTimer = setTimeout(() => notchHint.classList.add('visible'), 1100);
+    });
+    notchBtn.addEventListener('mouseleave', () => {
+      clearTimeout(dwellTimer);
+      notchHint.classList.remove('visible');
+    });
+    notchBtn.addEventListener('click', toggleMirror);
+    menuBarToggleBtn.addEventListener('click', toggleMirror);
+    closeMirrorBtn.addEventListener('click', toggleMirror);
+
+    demoCamBtn.addEventListener('click', () => {
+      camIdx = (camIdx + 1) % cams.length;
+      demoCamLabel.textContent = cams[camIdx];
+    });
+
+    demoMicBtn.addEventListener('click', () => {
+      micActive = !micActive;
+      if (!micActive) micBars.forEach(b => b.className = 'mic-bar');
+    });
+
+    setInterval(() => {
+      if (!isOpen || !micActive) return;
+      const level = Math.floor(Math.random() * 6) + 2;
+      micBars.forEach((bar, idx) => {
+        bar.className = 'mic-bar';
+        if (idx < level) bar.classList.add(idx >= 6 ? 'warn' : 'lit');
+      });
+    }, 160);
+
+    demoReactBtn.addEventListener('click', () => {
+      const emojis = ['❤️', '🎉', '🔥', '✨', '👍'];
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('span');
+        el.className = 'reaction-particle';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = (20 + Math.random() * 60) + '%';
+        el.style.animationDelay = (i * 0.07) + 's';
+        reactionLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1700);
+      }
+    });
+
+    demoSnapBtn.addEventListener('click', () => {
+      flashOverlay.classList.add('active');
+      setTimeout(() => flashOverlay.classList.remove('active'), 110);
+    });
+
+    tryRealCamBtn.addEventListener('click', async () => {
+      if (liveStream) {
+        liveStream.getTracks().forEach(t => t.stop());
+        liveStream = null;
+        liveWebcamVideo.style.display = 'none';
+        mirrorPlaceholder.style.display = 'flex';
+        tryRealCamBtn.textContent = 'Live Cam';
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        liveWebcamVideo.srcObject = liveStream;
+        liveWebcamVideo.style.display = 'block';
+        mirrorPlaceholder.style.display = 'none';
+        tryRealCamBtn.textContent = 'Stop Cam';
+      } catch {
+        tryRealCamBtn.textContent = 'Blocked';
+      }
+    });
+
+    // Install tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.install-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Copy buttons
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = prev, 1400);
+        } catch {}
+      });
+    });
+  </script>
+</body>
+</html>

@@ -16,6 +16,7 @@ PocketMirror.app/
 *.zip
 *.tar.gz
 *.mp4
+!docs/*.mp4
 
 # User-specific Xcode Settings
 xcuserdata/
