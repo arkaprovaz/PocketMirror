@@ -35,10 +35,24 @@ Opening Photo Booth or joining a call early just to check your camera feels clun
 
 ### Hover Your Notch to Reveal
 
-Move your cursor over your MacBook's notch (or the top-center camera edge on non-notch MacBooks) and the edge gently lights up with a ripple. Pause there for ~1.4 seconds to see a subtle **`Click to open mirror`** hint—then click to open your mirror right under the webcam.
+Move your cursor over your MacBook's notch and the edge gently lights up with a ripple. Pause there for ~1.4 seconds to see a subtle **`Click to open mirror`** hint—then click to open your mirror right under the webcam.
 
 <p align="center">
   <img src="docs/images/notch-hover.png" width="600" alt="Notch Edge Glow and Dwell Hint Preview" />
+</p>
+
+### On Non-Notch MacBooks (Top Camera Hot Edge)
+
+No notch? PocketMirror automatically places a slim, invisible **`6pt` hot edge** centered along the very top bezel directly under your webcam (above your menu bar items, so nothing gets blocked). Hover there to light up the top edge with a ripple and reveal **`Click to open mirror`**—clicking opens PocketMirror centered directly beneath your camera and menu bar:
+
+<p align="center">
+  <img src="docs/images/non-notch-hover.png" width="560" alt="Non-Notch Top Camera Hot Edge Glow and Dwell Hint" />
+</p>
+<p align="center">
+  <img src="docs/images/non-notch-mirror.png" width="560" alt="Non-Notch MacBook Mirror Preview Below Menu Bar" />
+</p>
+<p align="center">
+  <em>Non-notch MacBook experience: hover the top-center camera edge to reveal the glow, then click to open the mirror right under your webcam.</em>
 </p>
 
 ### Snap Studio (Polaroid + Marker)
