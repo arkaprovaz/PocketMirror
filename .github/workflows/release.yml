@@ -21,21 +21,28 @@ jobs:
           chmod +x build_mac_app.sh
           ./build_mac_app.sh
 
-      - name: Create GitHub Release
+      - name: Create or Update GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
-          gh release create "$TAG" PocketMirror.dmg \
-            --title "PocketMirror $TAG" \
-            --notes-file - << 'EOF'
+          cat << 'EOF' > /tmp/release_notes.md
           ## PocketMirror for macOS (100% Free)
 
           ### Installation
           1. Download **`PocketMirror.dmg`** below and double-click to open it.
           2. Drag **`PocketMirror.app`** onto the **`Applications`** shortcut.
-          3. **Allow on First Launch** (PocketMirror is ad-hoc signed, not Apple-notarized):
-             - **System Settings:** Open PocketMirror once → dismiss the warning → go to **System Settings → Privacy & Security → Security → Open Anyway**.
+          3. **Allow on First Launch** *(PocketMirror is ad-hoc signed, not Apple-notarized)*:
+             - **System Settings:** Open `/Applications/PocketMirror.app` once -> dismiss the warning -> go to **System Settings -> Privacy & Security -> Security -> Open Anyway**.
              - **Or Terminal:** `xattr -cr /Applications/PocketMirror.app`
           EOF
+          sed -i '' 's/^          //' /tmp/release_notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" PocketMirror.dmg --clobber
+            gh release edit "$TAG" --title "PocketMirror $TAG" --notes-file /tmp/release_notes.md
+          else
+            gh release create "$TAG" PocketMirror.dmg \
+              --title "PocketMirror $TAG" \
+              --notes-file /tmp/release_notes.md
+          fi
